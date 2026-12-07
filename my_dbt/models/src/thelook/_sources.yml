@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: thelook
+    description: "theLook eCommerce, a public BigQuery dataset of a fictional online clothing store"
+    database: bigquery-public-data
+    schema: thelook_ecommerce
+    tables:
+      - name: orders
+        columns:
+          - name: order_id
+            data_tests:
+              - unique
+              - not_null
+      - name: order_items
+        columns:
+          - name: id
+            data_tests:
+              - unique
+              - not_null
+      - name: products
+        columns:
+          - name: id
+            data_tests:
+              - unique
+              - not_null
+      - name: users
+        columns:
+          - name: id
+            data_tests:
+              - unique
+              - not_null

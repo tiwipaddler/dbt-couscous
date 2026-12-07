@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: base_thelook__orders
+    description: "One row per order, with statuses lowercased and the user renamed to customer"
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('base_thelook__customers')
+                field: customer_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["processing", "shipped", "complete", "cancelled", "returned"]
+
+  - name: base_thelook__order_items
+    description: "One row per item in an order. Sale prices are converted to numeric."
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('base_thelook__orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('base_thelook__products')
+                field: product_id
+      - name: item_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["processing", "shipped", "complete", "cancelled", "returned"]
+      - name: sale_price
+        data_tests:
+          - not_null
+
+  - name: base_thelook__products
+    description: "One row per product in the catalogue"
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: base_thelook__customers
+    description: "One row per customer, without names, emails or street addresses"
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
