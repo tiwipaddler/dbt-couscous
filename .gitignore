@@ -1,0 +1,12 @@
+venv/
+.DS_Store
+*.patch
+
+# Service account keys. The project needs no JSON files, so none get committed by accident.
+*.json
+
+my_dbt/target/
+my_dbt/dbt_packages/
+my_dbt/logs/
+my_dbt/.user.yml
+logs/

@@ -1,0 +1,14 @@
+my_dbt:
+  target: dev
+  outputs:
+    dev: &bigquery
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('DBT_GOOGLE_KEYFILE') }}"
+      project: "{{ env_var('DBT_BIGQUERY_PROJECT') }}"
+      dataset: source
+      # The public dataset lives in the US multi-region; BigQuery can't join across regions.
+      location: US
+      threads: 4
+    prod: *bigquery
+    test: *bigquery
