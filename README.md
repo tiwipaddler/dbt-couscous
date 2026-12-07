@@ -81,7 +81,8 @@ From `my_dbt/`:
 dbt build                                          # models, data tests and the unit test, in order
 dbt build -t prod                                  # same, writing to the prod datasets
 dbt build --vars '{apply_alias_suffix: _yourname}' # dev tables named fct_orders_yourname, ...
-dbt test --select "test_type:unit"                 # only the unit test
+dbt test --select "test_type:unit"                 # only the unit tests
+dbt test --select "test_type:unit" --vars '{apply_alias_suffix: _yourname}'  # same, after a suffixed build
 dbt docs generate && dbt docs serve                # documentation site and lineage graph
 ```
 
