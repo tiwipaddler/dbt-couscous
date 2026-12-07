@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "One row per order with its item count and revenue"
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: item_count
+        description: "Items in the order, counted from order_items"
+      - name: revenue
+        description: "Sum of sale prices, excluding cancelled and returned items"
+        data_tests:
+          - not_null
+
+  - name: dim_customers
+    description: "One row per customer with their order history"
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_count
+        description: "Orders placed, in any status"
+      - name: lifetime_revenue
+        description: "Revenue across all the customer's orders"
+      - name: is_repeat_customer
+        description: "True when the customer has placed more than one order"
+
+  - name: monthly_revenue
+    description: "Orders, customers and revenue per calendar month"
+    columns:
+      - name: order_month
+        description: "First day of the month the orders were placed"
+        data_tests:
+          - unique
+          - not_null
+
+unit_tests:
+  - name: test_fct_orders_revenue
+    description: "Revenue leaves out cancelled and returned items, and orders without items get zero."
+    model: fct_orders
+    given:
+      - input: ref('base_thelook__orders')
+        rows:
+          - {order_id: 1, customer_id: 10, order_status: "complete"}
+          - {order_id: 2, customer_id: 10, order_status: "cancelled"}
+          - {order_id: 3, customer_id: 20, order_status: "processing"}
+      - input: ref('base_thelook__order_items')
+        rows:
+          - {order_item_id: 100, order_id: 1, item_status: "complete", sale_price: 10.00}
+          - {order_item_id: 101, order_id: 1, item_status: "complete", sale_price: 5.50}
+          - {order_item_id: 102, order_id: 1, item_status: "returned", sale_price: 20.00}
+          - {order_item_id: 103, order_id: 2, item_status: "cancelled", sale_price: 8.00}
+    expect:
+      rows:
+        - {order_id: 1, item_count: 3, revenue: 15.50}
+        - {order_id: 2, item_count: 1, revenue: 0}
+        - {order_id: 3, item_count: 0, revenue: 0}
