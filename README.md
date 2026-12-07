@@ -4,11 +4,12 @@ A dbt Core project on Google BigQuery that turns the public
 [theLook eCommerce](https://console.cloud.google.com/marketplace/product/bigquery-public-data/thelook-ecommerce)
 dataset, a fictional online clothing store, into tables for sales reporting.
 
-It answers three questions:
+It answers four questions:
 
 - How much revenue does each order bring in, once cancelled and returned items are removed? (`fct_orders`)
 - Who are the customers, and how many come back to buy again? (`dim_customers`)
 - How do orders, customers and revenue change month by month? (`monthly_revenue`)
+- What share of delivered items are returned each month? (`monthly_return_rate`)
 
 The project layout follows Mike Shakhomirov's DataCamp tutorial
 [What is dbt?](https://www.datacamp.com/tutorial/what-is-dbt).
@@ -32,6 +33,11 @@ my_dbt/
       fct_orders.sql
       dim_customers.sql
       monthly_revenue.sql
+    marts/indicators/
+      _indicators__models.yml     indicator definition, tests and the unit test
+      monthly_return_rate.sql
+  tests/
+    assert_return_rate_is_valid.sql   fails if the indicator breaks its own definition
 ```
 
 Data flows from the public dataset through views in `base_<target>` to tables in `analytics_<target>`:
@@ -91,6 +97,11 @@ dbt docs generate && dbt docs serve                # documentation site and line
 - Revenue counts an item's sale price unless the item was cancelled or returned. It is worked out per
   item rather than per order, because one order can contain both kept and returned items. The unit test
   in `_sales__models.yml` covers this.
+- `monthly_return_rate` is built like an M&E indicator: a written definition, a numerator
+  (returned items) and a denominator (delivered items) kept as their own columns, and the rate
+  derived from them. Only delivered items can be returned, so items still processing, in transit
+  or cancelled are left out of the denominator instead of being counted as kept. A singular test
+  checks the numerator never exceeds the denominator and the rate stays between 0 and 1.
 - Prices arrive as floats with rounding noise, so the base layer converts them to `numeric` rounded to cents. Totals then add up exactly.
 - The base layer drops customer names, emails and street addresses. No model needs them, and leaving
   them out early means they can't leak into a mart.

@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: monthly_return_rate
+    description: >
+      Item return rate per month. Of the items delivered to customers from orders
+      placed in the month, the share that were returned. Months are assigned by
+      order date, so a return is counted in the month the item was ordered, not
+      the month it came back. Recent months can rise as late returns arrive.
+    columns:
+      - name: order_month
+        description: "First day of the month the items were ordered"
+        data_tests:
+          - unique
+          - not_null
+      - name: returned_items
+        description: "Numerator: delivered items from the month's orders that were returned"
+        data_tests:
+          - not_null
+      - name: delivered_items
+        description: "Denominator: items from the month's orders that reached the customer (complete or returned)"
+        data_tests:
+          - not_null
+      - name: return_rate
+        description: "returned_items / delivered_items, rounded to 4 decimal places"
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: test_monthly_return_rate
+    description: "Cancelled and undelivered items are left out of the denominator; each month is counted separately."
+    model: monthly_return_rate
+    given:
+      - input: ref('base_thelook__order_items')
+        rows:
+          - {order_item_id: 1, item_status: "complete", ordered_at: "2024-01-05 10:00:00"}
+          - {order_item_id: 2, item_status: "complete", ordered_at: "2024-01-12 10:00:00"}
+          - {order_item_id: 3, item_status: "complete", ordered_at: "2024-01-20 10:00:00"}
+          - {order_item_id: 4, item_status: "returned", ordered_at: "2024-01-25 10:00:00"}
+          - {order_item_id: 5, item_status: "cancelled", ordered_at: "2024-01-26 10:00:00"}
+          - {order_item_id: 6, item_status: "processing", ordered_at: "2024-01-30 10:00:00"}
+          - {order_item_id: 7, item_status: "returned", ordered_at: "2024-02-03 10:00:00"}
+    expect:
+      rows:
+        - {order_month: "2024-01-01", returned_items: 1, delivered_items: 4, return_rate: 0.25}
+        - {order_month: "2024-02-01", returned_items: 1, delivered_items: 1, return_rate: 1.0}
