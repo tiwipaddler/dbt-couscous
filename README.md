@@ -50,7 +50,7 @@ Data flows from the public dataset through views in `base_<target>` to tables in
 
 ## Setup
 
-You need Python 3.10 to 3.13 and a Google Cloud project with BigQuery enabled.
+You need Python 3.11 to 3.13 and a Google Cloud project with BigQuery enabled.
 The BigQuery sandbox (no billing account) is enough; sandbox tables expire after 60 days.
 
 1. In the Google Cloud console, go to IAM > Service Accounts and create a service account with the

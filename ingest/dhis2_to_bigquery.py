@@ -156,6 +156,11 @@ def main():
         {"fields": "id,name,categoryCombo[id,name]", "paging": "false"},
     )["categoryOptionCombos"]
 
+    data_values = fetch_data_values(root_org_unit)
+
+    # Everything is fetched before the first load, so a failed request leaves all
+    # four tables from the previous run untouched. The loads themselves are separate
+    # jobs, so a failure between them can still leave the tables out of step.
     load(client, "org_units", org_units, ORG_UNIT_SCHEMA)
     load(
         client,
@@ -169,7 +174,7 @@ def main():
         with_category_combo(category_option_combos),
         NAMED_WITH_COMBO_SCHEMA,
     )
-    load(client, "data_values", fetch_data_values(root_org_unit), DATA_VALUE_SCHEMA)
+    load(client, "data_values", data_values, DATA_VALUE_SCHEMA)
 
 
 if __name__ == "__main__":
