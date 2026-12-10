@@ -5,8 +5,8 @@ venv/
 # Service account keys. The project needs no JSON files, so none get committed by accident.
 *.json
 
-my_dbt/target/
-my_dbt/dbt_packages/
-my_dbt/logs/
-my_dbt/.user.yml
+# dbt build output, in any project folder.
+target/
+dbt_packages/
 logs/
+.user.yml
