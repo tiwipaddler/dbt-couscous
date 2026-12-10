@@ -55,6 +55,8 @@ You need Python 3.11 to 3.13 and a Google Cloud project with BigQuery enabled. T
 
 5. Load the DHIS2 data and build the maternal health project. The data quality checks report problems
    in the demo data as warnings, so warnings here are expected. Errors are not.
+   The loader replaces the four `raw_dhis2` tables in the selected project. Use a dedicated
+   project, or back up those tables first.
 
    ```sh
    python dhis2_data/dhis2_to_bigquery.py
