@@ -1,0 +1,20 @@
+version: 2
+
+# No tests here: the base views are straight renames of these tables, so the tests
+# in _dhis2__models.yml already cover them.
+sources:
+  - name: dhis2
+    description: >
+      Raw tables loaded by dhis2_data/dhis2_to_bigquery.py from the DHIS2 demo server,
+      exactly as DHIS2 returned them. Monthly and yearly counts reported by health
+      facilities. No individual patient records.
+    schema: raw_dhis2
+    tables:
+      - name: data_values
+        description: "One row per reported figure: a data element, org unit, period and category"
+      - name: org_units
+        description: "Every org unit in the hierarchy: country, districts, chiefdoms and facilities"
+      - name: data_elements
+        description: "The data elements loaded, with the category set each one is reported under"
+      - name: category_option_combos
+        description: "Every category code, such as Fixed or Outreach, and the category set it belongs to"

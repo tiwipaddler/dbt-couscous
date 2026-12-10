@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: base_dhis2__data_values
+    description: >
+      One row per raw DHIS2 value, with the period parsed into a type, start date and
+      year, and the value converted to a number. Values that are not numbers become
+      null but are kept in value_text. The username of the person who entered each
+      value is left out.
+    columns:
+      - name: data_element_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('base_dhis2__data_elements')
+                field: data_element_id
+      - name: org_unit_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('base_dhis2__org_units')
+                field: org_unit_id
+      - name: period_type
+        description: "month for YYYYMM periods, year for YYYY periods"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["month", "year"]
+      - name: period_start
+        description: "First day of the month or year the value covers"
+        data_tests:
+          - not_null
+
+  - name: base_dhis2__org_units
+    description: "One row per org unit, with the district it belongs to taken from its path"
+    columns:
+      - name: org_unit_id
+        data_tests:
+          - unique
+          - not_null
+      - name: district_id
+        description: "The org unit's district. Null for the country itself."
+
+  - name: base_dhis2__data_elements
+    description: "One row per data element loaded, with the category set it should be reported under"
+    columns:
+      - name: data_element_id
+        data_tests:
+          - unique
+          - not_null
+      - name: category_combo_id
+        data_tests:
+          - not_null
+
+  - name: base_dhis2__category_option_combos
+    description: "One row per category code, with the category set it belongs to"
+    columns:
+      - name: category_option_combo_id
+        data_tests:
+          - unique
+          - not_null

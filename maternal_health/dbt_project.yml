@@ -1,0 +1,21 @@
+name: maternal_health
+version: "1.0.0"
+profile: maternal_health
+
+require-dbt-version: [">=1.12.0", "<2.0.0"]
+
+clean-targets: ["target", "dbt_packages"]
+
+# Datasets are prefixed with the project name, so each project in the repo
+# writes to its own datasets in the same BigQuery project.
+models:
+  maternal_health:
+    src:
+      +materialized: view
+      +schema: "maternal_health_base_{{ target.name }}"
+    marts:
+      +materialized: table
+      +schema: "maternal_health_{{ target.name }}"
+
+vars:
+  apply_alias_suffix: ""

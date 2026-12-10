@@ -1,0 +1,14 @@
+maternal_health:
+  target: dev
+  outputs:
+    dev: &bigquery
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('DBT_GOOGLE_KEYFILE') }}"
+      project: "{{ env_var('DBT_BIGQUERY_PROJECT') }}"
+      dataset: maternal_health
+      # raw_dhis2 is loaded into the US multi-region; BigQuery can't join across regions.
+      location: US
+      threads: 4
+    prod: *bigquery
+    test: *bigquery
