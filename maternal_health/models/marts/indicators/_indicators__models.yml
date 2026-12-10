@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: anc_district_yearly
+    description: >
+      Antenatal care indicators per district and year. Visit counts come from
+      facility registers, where a health worker records the visit number from the
+      mother's antenatal card. The counts are not linked to individual women, so the
+      dropout rate compares first and fourth visits in the same year, not the same
+      women. Coverage can go above 100%: expected pregnancies is an estimate, and
+      women also visit facilities outside their own area. It is reported as
+      calculated, not capped.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["district_id", "period_year"]
+    columns:
+      - name: is_complete_year
+        description: "False for the current year, which is still being reported"
+      - name: expected_pregnancies
+        description: "Denominator for coverage: the year's estimated pregnancies, summed over the district's facilities"
+      - name: anc1_coverage
+        description: "anc1_visits / expected_pregnancies: share of expected pregnancies with a first antenatal visit"
+      - name: anc4_coverage
+        description: "anc4_visits / expected_pregnancies: share of expected pregnancies with four or more visits"
+      - name: anc_dropout_rate
+        description: "(anc1_visits - anc4_visits) / anc1_visits: share of first visits not matched by a fourth visit in the same year"
+      - name: llitn_at_anc1_rate
+        description: "llitn_at_anc1 / anc1_visits: share of first visits where a bed net was given"
+      - name: iron_folate_at_anc3_rate
+        description: "iron_folate_at_anc3 / anc3_visits: share of third visits where iron folate was given"
+
+  - name: birth_outcomes_district_yearly
+    description: >
+      Birth outcomes per district and year, from routine facility reporting. The demo
+      database has no pregnancy-related death data for these years, so there is no
+      maternal mortality ratio.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["district_id", "period_year"]
+    columns:
+      - name: stillbirth_rate
+        description: "still_births per 1,000 births (live_births + still_births)"
+
+unit_tests:
+  - name: test_anc_district_yearly_indicators
+    description: "Coverage and dropout use the right numerators and denominators, counts are summed within each district and year, and rates are empty when the denominator is zero or missing."
+    model: anc_district_yearly
+    given:
+      - input: ref('fct_dhis2_values')
+        rows:
+          - {data_element_id: "fbfJHSPpUQD", district_id: "a", district_name: "A", period_year: 2025, value: 100}
+          - {data_element_id: "fbfJHSPpUQD", district_id: "a", district_name: "A", period_year: 2025, value: 50}
+          - {data_element_id: "hfdmMSPBgLG", district_id: "a", district_name: "A", period_year: 2025, value: 60}
+          - {data_element_id: "h0xKKjijTdI", district_id: "a", district_name: "A", period_year: 2025, value: 200}
+          - {data_element_id: "ybzlGLjWwnK", district_id: "a", district_name: "A", period_year: 2025, value: 120}
+          - {data_element_id: "fbfJHSPpUQD", district_id: "a", district_name: "A", period_year: 2026, value: 80}
+          - {data_element_id: "hfdmMSPBgLG", district_id: "a", district_name: "A", period_year: 2026, value: 20}
+          - {data_element_id: "h0xKKjijTdI", district_id: "a", district_name: "A", period_year: 2026, value: 100}
+          - {data_element_id: "fbfJHSPpUQD", district_id: "b", district_name: "B", period_year: 2025, value: 40}
+          - {data_element_id: "h0xKKjijTdI", district_id: "b", district_name: "B", period_year: 2025, value: 0}
+    expect:
+      rows:
+        - {district_id: "a", period_year: 2025, anc1_visits: 150, anc1_coverage: 0.75, anc4_coverage: 0.3, anc_dropout_rate: 0.6, llitn_at_anc1_rate: 0.8}
+        - {district_id: "a", period_year: 2026, anc1_visits: 80, anc1_coverage: 0.8, anc4_coverage: 0.2, anc_dropout_rate: 0.75, llitn_at_anc1_rate: null}
+        - {district_id: "b", period_year: 2025, anc1_visits: 40, anc1_coverage: null, anc4_coverage: null, anc_dropout_rate: null, llitn_at_anc1_rate: null}

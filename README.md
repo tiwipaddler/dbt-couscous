@@ -20,8 +20,6 @@ district and year, with data quality checks that flag reporting errors.
 The data comes from the public DHIS2 demo server and is loaded into BigQuery by
 `dhis2_data/dhis2_to_bigquery.py`. It contains only aggregate counts, no patient records.
 
-Status: the loading script is done. The dbt models are in progress.
-
 ## Run it yourself
 
 You need Python 3.11 to 3.13 and a Google Cloud project with BigQuery enabled. The BigQuery sandbox
@@ -55,7 +53,19 @@ You need Python 3.11 to 3.13 and a Google Cloud project with BigQuery enabled. T
    cd ..
    ```
 
-5. To see each project's models, column descriptions and lineage graph, run this inside the project's
+5. Load the DHIS2 data and build the maternal health project. The data quality checks report problems
+   in the demo data as warnings, so warnings here are expected. Errors are not.
+   The loader replaces the four `raw_dhis2` tables in the selected project. Use a dedicated
+   project, or back up those tables first.
+
+   ```sh
+   python dhis2_data/dhis2_to_bigquery.py
+   cd maternal_health
+   dbt build
+   cd ..
+   ```
+
+6. To see each project's models, column descriptions and lineage graph, run this inside the project's
    folder:
 
    ```sh
