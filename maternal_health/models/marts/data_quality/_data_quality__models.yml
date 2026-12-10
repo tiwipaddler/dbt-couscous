@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: dq_dhis2_invalid_category_values
+    description: >
+      DHIS2 values reported under a category set that doesn't belong to their data
+      element, for example antenatal visits recorded under "Under 5 years". They are
+      excluded from every indicator. A warning test in tests/ reports how many there are.
+    columns:
+      - name: reported_category_set
+        description: "The category set the value was entered under. Null if the category code is unknown."
+      - name: expected_category_set
+        description: "The category set the data element should be reported under"
+
+  - name: dq_dhis2_outliers
+    description: >
+      Complete monthly values more than 3 standard deviations from the same
+      facility's average for that data element, for facilities with at least 12
+      months of data. Flagged for follow-up, not removed.
+    columns:
+      - name: facility_mean
+        description: "The facility's average monthly value for this data element, outliers included"
+      - name: z_score
+        description: "How many standard deviations the value is from the facility's average"

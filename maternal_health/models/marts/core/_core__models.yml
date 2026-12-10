@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: fct_dhis2_values
+    description: >
+      One row per data element, org unit and period, with the valid categories
+      (such as Fixed and Outreach) added together. Values under a category set that
+      doesn't belong to the data element are left out; see
+      dq_dhis2_invalid_category_values.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["data_element_id", "org_unit_id", "period_type", "period_start"]
+    columns:
+      - name: is_complete_period
+        description: "False while the month or year is still being reported"
+
+unit_tests:
+  - name: test_fct_dhis2_values_categories
+    description: "Fixed and Outreach are added together; values under another category set or with no number are left out."
+    model: fct_dhis2_values
+    given:
+      - input: ref('base_dhis2__data_values')
+        rows:
+          - {data_element_id: "anc1", org_unit_id: "fac", category_option_combo_id: "fixed", period_type: "month", period_start: "2025-05-01", period_year: 2025, value: 20}
+          - {data_element_id: "anc1", org_unit_id: "fac", category_option_combo_id: "outreach", period_type: "month", period_start: "2025-05-01", period_year: 2025, value: 3}
+          - {data_element_id: "anc1", org_unit_id: "fac", category_option_combo_id: "under5", period_type: "month", period_start: "2025-05-01", period_year: 2025, value: 23}
+          - {data_element_id: "anc1", org_unit_id: "fac", category_option_combo_id: "fixed", period_type: "month", period_start: "2025-06-01", period_year: 2025, value: null}
+      - input: ref('base_dhis2__data_elements')
+        rows:
+          - {data_element_id: "anc1", data_element_name: "ANC 1st visit", category_combo_id: "fixed_outreach"}
+      - input: ref('base_dhis2__category_option_combos')
+        rows:
+          - {category_option_combo_id: "fixed", category_combo_id: "fixed_outreach"}
+          - {category_option_combo_id: "outreach", category_combo_id: "fixed_outreach"}
+          - {category_option_combo_id: "under5", category_combo_id: "age_under5"}
+      - input: ref('base_dhis2__org_units')
+        rows:
+          - {org_unit_id: "fac", org_unit_name: "Facility", level: 4, district_id: "dist"}
+          - {org_unit_id: "dist", org_unit_name: "District", level: 2, district_id: "dist"}
+    expect:
+      rows:
+        - {data_element_id: "anc1", org_unit_id: "fac", district_name: "District", period_start: "2025-05-01", value: 23}
